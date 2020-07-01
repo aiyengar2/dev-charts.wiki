@@ -36,6 +36,13 @@ matchExpressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown 
 
 When nil, the LabelSelector should be collapsed into a button with `Edit` labeled on it; if submitted without any values, it should submit an empty JSON dictionary {}.
 
+#### Secret
+Header / Label Name | k8s YAML | Input
+---|---|---|
+name | `*.name` | Dropdown of all secrets in resource's namespace; value should be string with Secret's `metadata.name`
+key | `*.key` | String representing a particular key in the secret (can this be a dropdown?)
+
+
 ### CRD: Prometheus
 
 Configures a Prometheus server deployment based on selected ServiceMonitors, PodMonitors, and PrometheusRules
@@ -92,14 +99,40 @@ Header / Label Name | k8s YAML | Input | Default
 Medium | `spec.storage.emptyDir.medium` | Radio button for `Use nodes default medium` (i.e. "") or `Mount a tmpfs (RAM-backed filesystem)`  (i.e. "Memory") | ""
 Size Limit | `spec.storage.emptyDir.sizeLimit` | String (Quantity) | nil
 
+##### VolumeClaimTemplate
+Header / Label Name | k8s YAML | Input | Default
+---|---|---|---|
+Metadata | `spec.storage.volumeClaimTemplate.metadata` | YAML | nil
+Spec | `spec.storage.volumeClaimTemplate.spec` | YAML | nil
+
 At the bottom, a button that says `Disable` should be shown that removes `spec.storage` entirely. After clicking on this button, `Configure` should be shown once again.
+
+#### Secrets
+Header / Label Name | k8s YAML | Input | Default
+---|---|---|---|
+Additional Scrape Configurations | .spec.additionalScrapeConfigs | See `Secret`
+Additional AlertManager Configurations | .spec.additionalAlertManagerConfigs | See `Secret`
+Additional AlertManager Relabel Configurations | .spec.additionalAlertRelabelConfigs | See `Secret`
 
 ### CRD: ServiceMonitor
 
 Generates the scrape configuration of a Prometheus instance based on labeled Endpoints.
 
+_Namespace Selectors Help Text: Allows you to restrict namespaces that this ServiceMonitor can monitor Services within. By default, the ServiceMonitor monitors all namespaces._
+
+_Label Selectors Help Text: Allows you to specify which Services within the selected namespaces to monitor based on the labels on those Services. By default, no Services are monitored. _
+
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
+Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
+Labels Selector | `spec.selector` | See `LabelSelector` | nil
+Job Label | `spec.jobLabel` | String | nil
+Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
+
+For Advanced Configuration, we should just display any values received other than Namespace Selector and Labels Selector and allow any YAML input.
+
+
+If possible, we should provide links to all Services which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PodMonitor
 
