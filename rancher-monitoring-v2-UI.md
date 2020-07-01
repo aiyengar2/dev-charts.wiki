@@ -9,7 +9,7 @@ Default is nil. If nil, this should submit {}.
 
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
-Match Labels | `*.matchLabels` | `key`: `value` inputs
+Match Labels | `*.matchLabels` | `key`: `value` inputs | nil
 Match Expressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled. | nil
 
 #### NamespaceSelector
