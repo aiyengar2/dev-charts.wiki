@@ -14,7 +14,7 @@ When nil, the LabelSelector should be collapsed into a button with `Edit` labele
 k8s YAML | Input | Default
 ---|---|---|
 `any` | Boolean | True
-`*.matchNames | Dropdown of namespaces in cluster | []
+`*.matchNames` | Ability to select multiple namespaces within a cluster (Dropdown) | nil
 
 Only one of the two should be specified.
 
@@ -86,11 +86,12 @@ Header / Label Name | k8s YAML | Input | Default
 Namespace | `spec.alerting.alertmanagers[i].namespace` | Dropdown list of namespaces with ability to supply free-form text | `cattle-monitoring`
 Name | `spec.alerting.alertmanagers[i].name` | Dropdown list of names of AlertManagers within the selected namespace with ability to supply free-form text; should be disabled if namespace is not selected yet | `cattle-monitoring`
 Port | `spec.alerting.alertmanagers[i].port` | Integer | 9093
-Advanced Configuration | `.spec.alerting.alertmanagers[I].*` | YAML | empty
+Scheme | `.spec.alerting.alertmanagers[i].scheme` | Dropdown of `http` or `https` | nil
+Path Prefix | `.spec.alerting.alertmanagers[i].pathPrefix` | String | nil
+TLS Config | `.spec.alerting.alertmanagers[I].tlsConfig` | YAML | nil
+Bearer Token File for AlertManager | `.spec.alerting.alertmanagers[I].bearerTokenFile` | String | nil
 
 There should be a `+` button under the AlertManagers that allows users to submit multiple create more AlertManager configurations. There should also be a `Remove` button on each AlertManager to allow them to be removed.
-
-For Advanced Configuration, we should just display any values received other than `spec.alerting.alertmanagers[i].namespace`, `spec.alerting.alertmanagers[i].name`, and `spec.alerting.alertmanagers[i].port` for each Alertmanager endpoint (i.e. [`spec.alerting.alertmanagers[i]scheme`, `spec.alerting.alertmanagers[i]pathPrefix`, `spec.alerting.alertmanagers[i]tlsConfig`, etc.](https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#alertmanagerendpoints)). Any YAML that does not have those keys should be allowed.
 
 #### Storage
 
@@ -137,9 +138,10 @@ Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
 Labels Selector | `spec.selector` | See `LabelSelector` | nil
 Endpoints | `spec.endpoints` | YAML | nil
 Job Label | `spec.jobLabel` | String | nil
-Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
+Target Labels | `spec.targetLabels` | List of Strings | nil
+Pod Target Labels | `spec.podTargetLabels` | List of Strings | nil
+Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | nil
 
-For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.endpoints`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
 If possible, we should provide links to all Services which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PodMonitor
@@ -156,25 +158,31 @@ Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
 Labels Selector | `spec.selector` | See `LabelSelector` | nil
 Endpoints | `spec.podMetricsEndpoints` | YAML | nil
 Job Label | `spec.jobLabel` | String | nil
+Pod Target Labels | `spec.podTargetLabels` | List of Strings | nil
 Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
 
-For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.podMetricsEndpoints`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
 If possible, we should provide links to all Pods which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PrometheusRule
 
 Generates alerting / recording rules based on rule groups.
 
+#### Rule Groups
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
+Name | `spec.groups[i].name` | String | Empty
+Rules | `spec.groups[i].rules` | YAML | nil
+Interval | `spec.groups[i].interval` |  String | nil
+Partial Response Strategy | `spec.groups[I].partialResponseStrategy` |  String | nil
+
+There should be a `+` button under the Rule Groups that allows users to create more groups. There should also be a `Remove` button on each Rule Group to allow them to be removed.
 
 ### CRD: AlertManager
 
 Configures an AlertManager deployment, such as the one used in Alerting V2
 
-Header / Label Name | k8s YAML | Input | Default
----|---|---|---|
+No Special UI Required.
 
 ### CRD: ThanosRules
 
-Unused in Rancher Monitoring V2.
+No Special UI Required.
