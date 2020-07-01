@@ -3,12 +3,20 @@
 ### UI Types
 
 #### LabelSelector
-Header / Label Name | k8s YAML | Input
----|---|---|
-matchLabels | `*.matchLabels` | `key`: String <br> `value`: String
-matchExpressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled.
+k8s YAML | Input
+---|---|
+`*.matchLabels` | `key`: String <br> `value`: String
+`*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled.
 
 When nil, the LabelSelector should be collapsed into a button with `Edit` labeled on it; if submitted without any values, it should submit an empty JSON dictionary {}.
+
+#### NamespaceSelector
+k8s YAML | Input | Default
+---|---|---|
+`any` | Boolean | True
+`*.matchNames | Dropdown of namespaces in cluster | []
+
+Only one of the two should be specified.
 
 ### Custom UI: Grafana Dashboard
 
@@ -117,7 +125,7 @@ If possible, name should be represented by a dropdown with the names of all the 
 
 ### CRD: ServiceMonitor
 
-Generates the scrape configuration of a Prometheus instance based on labeled Endpoints.
+Generates the scrape configuration of a Prometheus instance based on labeled Services.
 
 _Namespace Selectors Help Text: Allows you to restrict namespaces of Service resources that can be monitored. By default, the ServiceMonitor monitors all namespaces._
 
@@ -127,18 +135,31 @@ Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
 Labels Selector | `spec.selector` | See `LabelSelector` | nil
+Endpoints | `spec.endpoints` | YAML | nil
 Job Label | `spec.jobLabel` | String | nil
 Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
 
-For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
+For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.endpoints`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
 If possible, we should provide links to all Services which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PodMonitor
 
 Generates the scrape configuration of a Prometheus instance based on labeled Pods.
 
+_Namespace Selectors Help Text: Allows you to restrict namespaces of Pod resources that can be monitored. By default, the PodMonitor monitors all namespaces._
+
+_Label Selectors Help Text: Allows you to identify Pods to monitor by the labels on each Pod. By default, no Pods are monitored._
+
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
+Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
+Labels Selector | `spec.selector` | See `LabelSelector` | nil
+Endpoints | `spec.podMetricsEndpoints` | YAML | nil
+Job Label | `spec.jobLabel` | String | nil
+Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
+
+For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.podMetricsEndpoints`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
+If possible, we should provide links to all Pods which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PrometheusRule
 
