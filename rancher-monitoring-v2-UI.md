@@ -1,22 +1,24 @@
 ## UI Elements
 
+Any nil value mentioned here is optional and should ideally show a button that says `Configure` next to it. Once shown, users should be able to make it nil again by clicking on a button that says `Remove`.
+
 ### UI Types
 
 #### LabelSelector
-k8s YAML | Input
----|---|
-`*.matchLabels` | `key`: String <br> `value`: String
-`*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled.
+Default is nil. If nil, this should submit {}.
 
-When nil, the LabelSelector should be collapsed into a button with `Edit` labeled on it; if submitted without any values, it should submit an empty JSON dictionary {}.
+Header / Label Name | k8s YAML | Input | Default
+---|---|---|---|
+Match Labels | `*.matchLabels` | `key`: `value` inputs
+Match Expressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled. | nil
 
 #### NamespaceSelector
-k8s YAML | Input | Default
----|---|---|
-`any` | Boolean | True
-`*.matchNames` | Ability to select multiple namespaces within a cluster (Dropdown) | nil
+Header / Label Name |  k8s YAML | Input | Default
+---|---|---|---|
+Use All Namespaces | `any` | Boolean | True
+Whitelist of Namespaces | `*.matchNames` | Ability to select multiple namespaces within a cluster (Dropdown) | nil
 
-Only one of the two should be specified.
+If `Use All Namespaces` is selected, `Whitelist of Namespaces` should be disabled.
 
 ### Custom UI: Grafana Dashboard
 
@@ -25,8 +27,13 @@ A ConfigMap or Secret with a particular label `grafana_dashboard` that persists 
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Type | `kind` | Radio button for `ConfigMap` or `Secret` | `ConfigMap`
-Labels | `metadata.labels.<key>` | `key`: String <br>`value`: String | `key`: `grafana_dashboard` <br>`value`: `1`
-Dashboards | `data.<name>` (per dashboard) | `name`: String<br>`dashboard.json`: JSON | nil
+Labels | `metadata.labels.<key>` | `key`: `value` inputs | `grafana_dashboard`:`1`
+
+#### Dashboards
+Header / Label Name | k8s YAML | Input | Default
+---|---|---|---|
+Filename | `data.<name>` | String (needs to be acceptable as k8s key, so no spaces) | `dashboard.json`
+Dashboard JSON | Value at `data.<name>` | JSON | nil
 
 There should be a `+` button under the Dashboards that allows users to submit multiple `name`:`dashboard.json` pairs. There should also be a `Remove` button on each Dashboard to allow them to be removed.
 
@@ -37,8 +44,13 @@ A ConfigMap or Secret with a particular label `grafana_datasource` that adds a G
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Type | `kind` | Radio button for `ConfigMap` or `Secret` | `Secret`
-Labels | `metadata.labels.<key>` | `key`: String <br>`value`: String | `key`: `grafana_datasource` <br>`value`: `1`
-Datasources | `data.<name>` (per datasource) | `name`: String<br>`datasource.yaml`: YAML | nil
+Labels | `metadata.labels.<key>` | `key`: `value` inputs | `grafana_datasource`: `1`
+
+#### Datasources
+Header / Label Name | k8s YAML | Input | Default
+---|---|---|---|
+Filename | `data.<name>` | String (needs to be acceptable as k8s key, so no spaces) | `datasource.yaml`
+Datasource | Value at `data.<name>` | YAML | nil
 
 There should be a `+` button under the Datasources that allows users to submit multiple `name`:`datasource.yaml` pairs. There should also be a `Remove` button on each Datasource to allow them to be removed.
 
@@ -47,8 +59,6 @@ On create/edit, user should be notified via banner that they need to restart the
 ### CRD: Prometheus
 
 Configures a Prometheus server deployment based on selected ServiceMonitors, PodMonitors, and PrometheusRules
-
-#### Main Section
 
 _Namespace Selectors Help Text: Allows you to select resources from namespaces by labels attached to namespaces. If not configured, the namespace of the Prometheus CRD is selected._
 
@@ -80,7 +90,7 @@ Labels Selector | `spec.rulesSelector` | See `LabelSelector` | nil
 
 If possible, we should provide links to all PrometheusRules which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
-#### AlertManagers
+#### AlertManagers (default is empty list)
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Namespace | `spec.alerting.alertmanagers[i].namespace` | Dropdown list of namespaces with ability to supply free-form text | `cattle-monitoring`
@@ -135,8 +145,8 @@ _Label Selectors Help Text: Allows you to identify Services to monitor by the la
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
-Labels Selector | `spec.selector` | See `LabelSelector` | nil
-Endpoints | `spec.endpoints` | YAML | nil
+Labels Selector | `spec.selector` | See `LabelSelector` | {}
+Endpoints | `spec.endpoints` | YAML | Empty
 Job Label | `spec.jobLabel` | String | nil
 Target Labels | `spec.targetLabels` | List of Strings | nil
 Pod Target Labels | `spec.podTargetLabels` | List of Strings | nil
@@ -155,11 +165,11 @@ _Label Selectors Help Text: Allows you to identify Pods to monitor by the labels
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Namespace Selector | `spec.namespaceSelector` |  See `NamespaceSelector` | nil
-Labels Selector | `spec.selector` | See `LabelSelector` | nil
-Endpoints | `spec.podMetricsEndpoints` | YAML | nil
+Labels Selector | `spec.selector` | See `LabelSelector` | {}
+Endpoints | `spec.podMetricsEndpoints` | YAML | Empty
 Job Label | `spec.jobLabel` | String | nil
 Pod Target Labels | `spec.podTargetLabels` | List of Strings | nil
-Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
+Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | nil
 
 If possible, we should provide links to all Pods which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
@@ -167,16 +177,35 @@ If possible, we should provide links to all Pods which match the Labels Selector
 
 Generates alerting / recording rules based on rule groups.
 
-#### Rule Groups
+#### Rule Groups (default is empty list)
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Name | `spec.groups[i].name` | String | Empty
-Rules | `spec.groups[i].rules` | YAML | nil
+Rules | `spec.groups[i].rules` | `See Rule` | [] (On the UI, this should show `+` button for each entry)
 Interval | `spec.groups[i].interval` |  String | nil
 Partial Response Strategy | `spec.groups[I].partialResponseStrategy` |  String | nil
 
 There should be a `+` button under the Rule Groups that allows users to create more groups. There should also be a `Remove` button on each Rule Group to allow them to be removed.
 
+#### Rule
+
+Each Rule should show a Radio Button with three options:
+- Alerting Rule
+- Recording Rule
+- Custom
+
+If Custom is Selected, all fields below should be shown. Otherwise, the following options should be shown:
+
+Header / Label Name | k8s YAML | Input | Default | Alerting, Recording, or Both?
+---|---|---|---|---|
+Time Series Record Name | `*.record` | String | Empty | Recording
+Alert Name | `*.alert` | String | Empty | Alerting
+PromQL Expression | `*.expr` | String | Empty | Both
+Wait To Fire Alert For | `*.for` | String | `0s` | Alerting
+Labels | `*.labels` | `key`: `value` inputs | nil | Both
+Annotations | `*.annotations` | `key`: `value` inputs | nil | Alerting
+
+There should be a `+` button for the Rules that allows users to create more rules. There should also be a `Remove` button on each Rule to allow them to be removed.
 ### CRD: AlertManager
 
 Configures an AlertManager deployment, such as the one used in Alerting V2
