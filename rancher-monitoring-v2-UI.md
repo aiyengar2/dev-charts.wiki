@@ -1,5 +1,15 @@
 ## UI Elements
 
+### UI Types
+
+#### LabelSelector
+Header / Label Name | k8s YAML | Input
+---|---|---|
+matchLabels | `*.matchLabels` | `key`: String <br> `value`: String
+matchExpressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled.
+
+When nil, the LabelSelector should be collapsed into a button with `Edit` labeled on it; if submitted without any values, it should submit an empty JSON dictionary {}.
+
 ### Custom UI: Grafana Dashboard
 
 A ConfigMap or Secret with a particular label `grafana_dashboard` that persists a Grafana dashboard.
@@ -7,10 +17,10 @@ A ConfigMap or Secret with a particular label `grafana_dashboard` that persists 
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Type | `kind` | Radio button for `ConfigMap` or `Secret` | `ConfigMap`
-Labels | `metadata.labels` | Ability to supply `key` `value` pairs | `grafana_dashboard` `1`
-Dashboards | `data.<name>` (per dashboard) | `name`: String<br>`dashboard.json`: JSON | Empty
+Labels | `metadata.labels.<key>` | `key`: String <br>`value`: String | `key`: `grafana_dashboard` <br>`value`: `1`
+Dashboards | `data.<name>` (per dashboard) | `name`: String<br>`dashboard.json`: JSON | nil
 
-Should be able to add multiple Dashboard entries in a single Grafana Dashboard by clicking on a "+" button.
+There should be a `+` button under the Dashboards that allows users to submit multiple `name`:`dashboard.json` pairs. There should also be a `Remove` button on each Dashboard to allow them to be removed.
 
 ### Custom UI: Grafana Datasource
 
@@ -19,29 +29,12 @@ A ConfigMap or Secret with a particular label `grafana_datasource` that adds a G
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
 Type | `kind` | Radio button for `ConfigMap` or `Secret` | `Secret`
-Labels | `metadata.labels` | Ability to supply `key` `value` pairs | `grafana_datasource` `1`
-Datasources | `data.<name>` (per datasource) | `name`: String<br>`datasource.yaml`: YAML | Empty
+Labels | `metadata.labels.<key>` | `key`: String <br>`value`: String | `key`: `grafana_datasource` <br>`value`: `1`
+Datasources | `data.<name>` (per datasource) | `name`: String<br>`datasource.yaml`: YAML | nil
 
-Should be able to add multiple Datasource entries in a single Grafana Datasource by clicking on a "+" button.
+There should be a `+` button under the Datasources that allows users to submit multiple `name`:`datasource.yaml` pairs. There should also be a `Remove` button on each Datasource to allow them to be removed.
 
 On create/edit, user should be notified via banner that they need to restart their Grafana deployment to see changes (based on the [Grafana docs](https://github.com/helm/charts/tree/master/stable/grafana#sidecar-for-datasources)).
-
-### UI Elements
-
-#### LabelSelector
-Header / Label Name | k8s YAML | Input
----|---|---|
-matchLabels | `*.matchLabels` | Pairs of String inputs for labels' `key` and `value`
-matchExpressions | `*.matchExpressions` | `key`: String<br>`operator`: Dropdown (`In`, `NotIn`, `Exists` and `DoesNotExist`)<br>`values`: List of Strings. Only required to have at least one element if `operator` is `In` or `NotIn`, otherwise disabled.
-
-When nil, the LabelSelector should be collapsed into a button with `Edit` labeled on it; if submitted without any values, it should submit an empty JSON dictionary {}.
-
-#### Secret
-Header / Label Name | k8s YAML | Input
----|---|---|
-name | `*.name` | Dropdown of all secrets in resource's namespace; value should be string with Secret's `metadata.name`
-key | `*.key` | String representing a particular key in the secret (can this be a dropdown?)
-
 
 ### CRD: Prometheus
 
@@ -49,9 +42,11 @@ Configures a Prometheus server deployment based on selected ServiceMonitors, Pod
 
 #### Main Section
 
-_Namespace Selectors Help Text: Allows you to select resources from namespaces outside of `cattle-monitoring` based on labels attached to the Namespaces. By default, the Prometheus deployment namespace is selected._
+_Namespace Selectors Help Text: Allows you to select resources from namespaces by labels attached to namespaces. If not configured, the namespace of the Prometheus CRD is selected._
 
-_Label Selectors Help Text: Allows you to filter resources within the selected namespaces by labels attached to the resource. By default, all resources are selected in the selected namespaces._
+_Label Selectors Help Text: Allows you to filter resources within the selected namespaces by labels attached to the resource. If not configured, all resources are selected in the selected namespaces._
+
+If either the `Namespace Selector` or `Labels Selectors` are nil, a button should be shown next to them that says `Configure`. If they are not nil, there should be a button shown underneath them that lets you `Remove` them.
 
 #### ServiceMonitor
 Header / Label Name | k8s YAML | Input | Default
@@ -85,7 +80,9 @@ Name | `spec.alerting.alertmanagers[i].name` | Dropdown list of names of AlertMa
 Port | `spec.alerting.alertmanagers[i].port` | Integer | 9093
 Advanced Configuration | `.spec.alerting.alertmanagers[I].*` | YAML | empty
 
-For Advanced Configuration, we should just display any values received other than Namespace, Name, and Port for the specific Alertmanager endpoint (i.e. [`scheme`, `pathPrefix`, `tlsConfig`, etc.](https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#alertmanagerendpoints))
+There should be a `+` button under the AlertManagers that allows users to submit multiple create more AlertManager configurations. There should also be a `Remove` button on each AlertManager to allow them to be removed.
+
+For Advanced Configuration, we should just display any values received other than `spec.alerting.alertmanagers[i].namespace`, `spec.alerting.alertmanagers[i].name`, and `spec.alerting.alertmanagers[i].port` for each Alertmanager endpoint (i.e. [`spec.alerting.alertmanagers[i]scheme`, `spec.alerting.alertmanagers[i]pathPrefix`, `spec.alerting.alertmanagers[i]tlsConfig`, etc.](https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#alertmanagerendpoints)). Any YAML that does not have those keys should be allowed.
 
 #### Storage
 
@@ -105,22 +102,26 @@ Header / Label Name | k8s YAML | Input | Default
 Metadata | `spec.storage.volumeClaimTemplate.metadata` | YAML | nil
 Spec | `spec.storage.volumeClaimTemplate.spec` | YAML | nil
 
-At the bottom, a button that says `Disable` should be shown that removes `spec.storage` entirely. After clicking on this button, `Configure` should be shown once again.
+At the bottom, a button that says `Remove` should be shown that removes `spec.storage` entirely. After clicking on this button, `Configure` should be shown once again.
 
 #### Secrets
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
-Additional Scrape Configurations | .spec.additionalScrapeConfigs | See `Secret`
-Additional AlertManager Configurations | .spec.additionalAlertManagerConfigs | See `Secret`
-Additional AlertManager Relabel Configurations | .spec.additionalAlertRelabelConfigs | See `Secret`
+Additional Scrape Configurations | .spec.additionalScrapeConfigs | `name`: String <br> `key`: String | nil
+Additional AlertManager Configurations | .spec.additionalAlertManagerConfigs | `name`: String <br> `key`: String | nil
+Additional AlertManager Relabel Configurations | .spec.additionalAlertRelabelConfigs | `name`: String <br> `key`: String | nil
+
+If nil, each of these configurations should show a button that says `Configure` that, when clicked on, shows the fields above. If not nil, there should be a button that says `Remove` that allows you to remove the configuration.
+
+If possible, name should be represented by a dropdown with the names of all the keys in the same namespace as the Prometheus CRD and key should be represented as a dropdown with the list of keys in the Secret selected in name. If this is not possible, string inputs for both values should be good, as represented above.
 
 ### CRD: ServiceMonitor
 
 Generates the scrape configuration of a Prometheus instance based on labeled Endpoints.
 
-_Namespace Selectors Help Text: Allows you to restrict namespaces that this ServiceMonitor can monitor Services within. By default, the ServiceMonitor monitors all namespaces._
+_Namespace Selectors Help Text: Allows you to restrict namespaces of Service resources that can be monitored. By default, the ServiceMonitor monitors all namespaces._
 
-_Label Selectors Help Text: Allows you to specify which Services within the selected namespaces to monitor based on the labels on those Services. By default, no Services are monitored. _
+_Label Selectors Help Text: Allows you to identify Services to monitor by the labels on each Service. By default, no Services are monitored._
 
 Header / Label Name | k8s YAML | Input | Default
 ---|---|---|---|
@@ -129,9 +130,7 @@ Labels Selector | `spec.selector` | See `LabelSelector` | nil
 Job Label | `spec.jobLabel` | String | nil
 Maximum Samples Per Scrape | `spec.sampleLimit` | uint64 | 
 
-For Advanced Configuration, we should just display any values received other than Namespace Selector and Labels Selector and allow any YAML input.
-
-
+For Advanced Configuration, we should just display any values received other than `spec.namespaceSelector`, `spec.selector`, `spec.jobLabel`, and `spec.sampleLimit`. Any YAML that does not have those keys should be allowed
 If possible, we should provide links to all Services which match the Labels Selector within all Namespaces that match the Namespace Selector here.
 
 ### CRD: PodMonitor
