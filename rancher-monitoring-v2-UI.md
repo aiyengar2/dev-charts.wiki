@@ -53,25 +53,41 @@ Enable Prometheus Adapter | Boolean | `true`
 
 # Values.yaml template based on questions
 commonLabels: {{ Labels To Apply To All Resources or {} }}
+
 nameOverride: {{ Name }}
+
 namespaceOverride: {{ Deployment Namespace }}
 
+
 prometheusOperator.namespaces: {{  Prometheus Operator Namespace Scope == `Whitelist`, otherwise nil }}
+
 prometheusOperator.namespaces.releaseNamespace: {{ Prometheus Operator Namespace Scope == `Whitelist` -> Include Release Namespace? }}
+
 prometheusOperator.namespaces.additionalNamespaces: {{ Prometheus Operator Namespace Scope == `Whitelist` -> Additional Namespaces }}
+
 prometheusOperator.denyNamespaces: {{ Prometheus Operator Namespace Scope == `Blacklist` -> Namespaces to Deny, otherwise nil }}
+
 prometheusOperator.hostNetwork = {{ Cluster Type == `Managed Cluster` }}
 
+
 prometheus-adapter.enabled: {{ Enable Prometheus Adapter }}
+
 prometheus-adapter.prometheus.url: http://{{ Name }}-prometheus.{{ Deployment Namespace }}.svc
+
 prometheus-adapter.prometheus.port: {{ Prometheus Port }}
 
+
 rkeMonitoring.rkeMonitoringEtcd.enabled = {{ Cluster Type == `RKE Cluster` && Enable Etcd Monitoring }}
+
 rkeMonitoring.rkeMonitoringScheduler.enabled = {{ Cluster Type == `RKE Cluster` && Enable Kube Scheduler Monitoring }}
+
 rkeMonitoring.rkeMonitoringControllerManager.enabled = {{ Cluster Type == `RKE Cluster` && Enable Kube Controller Manager Monitoring }}
 
+
 kubeEtcd.enabled = {{ Cluster Type == `Other` && Enable Etcd Monitoring }}
+
 kubeScheduler.enabled = {{ Cluster Type == `Other` && Enable Kube Scheduler Monitoring }}
+
 kubeControllerManager.enabled = {{ Cluster Type == `Other` && Enable Kube Controller Manager Monitoring }}
 
 
