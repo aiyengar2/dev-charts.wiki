@@ -13,6 +13,16 @@ Apply Labels to All Resources | Ability to take in multiple key value pairs | `n
 
 Note: We need the namespace ahead of time to configure the Prometheus Adapter deployment to point to the PrometheusOperator deployment. There should be UI validation to ensure that users cannot deploy to a different namespace than defined in the `Namespace` provided.
 
+## Prometheus
+
+Same fields as in https://github.com/rancher/dashboard/issues/803 under Prometheus -> all these valuess will be questions that point to fields in `.Value.prometheus.prometheusSpec`.
+
+## Grafana
+Question | Input | Default
+---|---|---|
+Admin Password | String | `prom-operator`
+
+
 ## Advanced Configuration
 
 By default, all advanced configuration fields below should be hidden under a `Configure` button unless the user requests it.
@@ -45,6 +55,16 @@ Enable Kube Scheduler Monitoring | Boolean | `true`
 Enable Kube Controller Manager Monitoring | Boolean | `true`
 
 ### Resource Limits
+Question | Input | Default
+---|---|---|
+Prometheus Operator | `Resource` | nil
+Prometheus | `Resource` | nil
+
+`Resource`:
+Question | k8s yaml | Input | Default
+---|---|---|---|
+Limits | `.limits` | `cpu`: String <br>`memory`: String | nil
+Requests | `.requests` | `cpu`: String <br>`memory`: String | nil
 
 ### Custom Metrics & Resource Metrics API
 Question | Input | Default
