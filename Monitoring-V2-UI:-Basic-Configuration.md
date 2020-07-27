@@ -23,8 +23,11 @@ If Cluster Type is `Other`, `kubeControllerManager.enabled`, `kubeScheduler.enab
 ### Prometheus
 Header / Label Name | k8s YAML | Description | Input | Default
 ---|---|---|---|---|
+Scrape Interval | `prometheus.prometheusSpec.scrapeInterval` | Sets the default interval between consecutive scrapes | `string` | `1m`
+Evaluation Interval | `prometheus.prometheusSpec.evaluationInterval` | Sets the default interval between consecutive evaluations | `string` | `1m`
 Retention | `prometheus.prometheusSpec.retention` | Time duration Prometheus shall retain data for | `string` | `10d`
 Retention Size | `prometheus.prometheusSpec.retentionSize` | Used Storage Prometheus shall retain data for | `string` | `50Gib`
+Enable Admin API | `prometheus.prometheusSpec.enableAdminAPI` | Enables the Prometheus administrative HTTP API which includes functionality such as deleting time series | `boolean` | `false`
 
 #### Persistent Storage
 There should be a radio button that says `Persistent Storage for Prometheus` (`Enabled` or `Disabled`, where the default is `Disabled`) that exposes the following fields. All of the following are contained within `prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec`.
