@@ -14,6 +14,8 @@ If Cluster Type is `k3s`, `k3sControllerManager.enabled`, `k3sScheduler.enabled`
 
 If Cluster Type is `KubeADM`, `kubeAdmControllerManager.enabled`, `kubeAdmScheduler.enabled`, `kubeAdmProxy.enabled`, and `kubeAdmEtcd.enabled` should all be `true` by default. This does not need to be shown to the user, but may be visible in Advanced Options.
 
+If Cluster Type is `Other`, `kubeControllerManager.enabled`, `kubeScheduler.enabled`, `kubeProxy.enabled`, and `kubeEtcd.enabled` should all be `true` by default. This does not need to be shown to the user, but may be visible in Advanced Options.
+
 **Note:** If the monitoring app is allowed to be deployed in any other namespace than `monitoring-system`, `prometheus-adapter.url` should be updated to `http://rancher-monitoring-prometheus.<namespace>.svc`. Ideally this should not be configurable by the user.
 
 ### Prometheus
