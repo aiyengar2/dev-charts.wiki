@@ -4,7 +4,7 @@ Annotation: `catalog.rancher.io/ui-component: monitoring`
 
 Header / Label Name | k8s YAML | Description | Input | Default
 ---|---|---|---|---|
-Cluster Type | N/A | N/A | `RKE`, `K3s`, `KubeADM`, or `Other` | N/A
+Cluster Type | N/A | N/A | `RKE`, `K3s`, `KubeADM`, `Managed Cluster (EKS, GKE, AKS, etc.)`, or `Other` | N/A
 Create Default Monitoring Cluster Roles | TBD | N/A | `boolean` | `true`
 Aggregate to Default Kubernetes Roles | TBD | Adds permissions provided by default ClusterRoles to default k8s ClusterRoles | `boolean` | `true`
 
@@ -13,6 +13,8 @@ If Cluster Type is `RKE`, `rkeControllerManager.enabled`, `rkeScheduler.enabled`
 If Cluster Type is `k3s`, `k3sControllerManager.enabled`, `k3sScheduler.enabled`, and `k3sProxy.enabled` should all be `true` by default. This does not need to be shown to the user, but may be visible in Advanced Options.
 
 If Cluster Type is `KubeADM`, `kubeAdmControllerManager.enabled`, `kubeAdmScheduler.enabled`, `kubeAdmProxy.enabled`, and `kubeAdmEtcd.enabled` should all be `true` by default. This does not need to be shown to the user, but may be visible in Advanced Options.
+
+If Cluster Type is `Managed Cluster (EKS, GKE, AKS, etc.)`, `kubeControllerManager.enabled`, `kubeScheduler.enabled`, `kubeEtcd.enabled` should all be `false` by default and disabled. `prometheusOperator.hostNetwork` should be `true`.
 
 If Cluster Type is `Other`, `kubeControllerManager.enabled`, `kubeScheduler.enabled`, `kubeProxy.enabled`, and `kubeEtcd.enabled` should all be `true` by default. This does not need to be shown to the user, but may be visible in Advanced Options.
 
