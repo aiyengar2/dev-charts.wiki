@@ -1,3 +1,5 @@
+Annotation: `catalog.rancher.io/component: monitoring`
+
 ### General
 
 Header / Label Name | k8s YAML | Description | Input | Default
@@ -36,10 +38,10 @@ There should be a radio button that says `Resource Limits for Prometheus` (`Enab
 
 Header / Label Name | k8s YAML | Description | Input | Default
 ---|---|---|---|---|
-Memory Limit | `prometheus.prometheusSpec.resources.limits.memory` | Maximum amount of memory that the Prometheus pod is allowed to use on a node | `string` | `750Mi`
+Memory Limit | `prometheus.prometheusSpec.resources.limits.memory` | Maximum amount of memory that the Prometheus pod is allowed to use on a node | `string` | `1000Mi`
 CPU Limit | `prometheus.prometheusSpec.resources.limits.cpu` | Maximum amount of CPU that the Prometheus pod is allowed to use on a node | `string` | `1000m`
-Request For Memory | `prometheus.prometheusSpec.resources.requests.memory` | Minimum amount of memory that should be allocated to a Prometheus pod from a node | `string` | `100Mi`
-Request For CPU | `prometheus.prometheusSpec.resources.requests.cpu` | Minimum amount of CPU that should be allocated to a Prometheus pod from a node | `string` | `100m`
+Request For Memory | `prometheus.prometheusSpec.resources.requests.memory` | Minimum amount of memory that should be allocated to a Prometheus pod from a node | `string` | `750Mi`
+Request For CPU | `prometheus.prometheusSpec.resources.requests.cpu` | Minimum amount of CPU that should be allocated to a Prometheus pod from a node | `string` | `750m`
 
 ### Grafana
 
